@@ -127,7 +127,7 @@ def get_book(mirror):
 
             # منتظر می‌ماند تا element موردنظر واقعاً در DOM ایجاد شود
             page.locator(
-                "div.book-info__info > div.book__link.link.link--3.link--blue"
+                "body > main > div > p.mb-4.text-xl.font-bold < a"
             ).wait_for(
                 state="attached",
                 timeout=30000
@@ -156,7 +156,9 @@ def crawl(isbn, title):
     search_url = base_url.format(var=title)
     mirrors.extend(get_mirrors(search_url))
     for mirror in mirrors:
-        if mirror.find("randombook") != -1:
+        if mirror.find("annas") != -1:
+            id = mirror.split("/")[-1].split("?")[0]
+            mirror = "https://annas-archive.gl/slow_download/" + id + "/0/2"
             return get_book(mirror)
     error_isbns.add(isbn)
     error_titles.add(title)
