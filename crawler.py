@@ -151,17 +151,32 @@ def get_book(mirror):
 
 
 def crawl(isbn, title):
-    search_url = base_url.format(var=isbn)
-    mirrors = get_mirrors(search_url)
-    search_url = base_url.format(var=title)
-    mirrors.extend(get_mirrors(search_url))
-    for mirror in mirrors:
-        if mirror.find("annas") != -1:
-            id = mirror.split("/")[-1].split("?")[0]
-            mirror = "https://annas-archive.gl/slow_download/" + id + "/0/2"
-            return get_book(mirror)
-    error_isbns.add(isbn)
-    error_titles.add(title)
+    search_url = ""
+    try:
+        search_url = base_url.format(var=title)
+        mirrors = get_mirrors(search_url)
+        search_url = base_url.format(var=isbn)
+        mirrors.extend(get_mirrors(search_url))
+        for mirror in mirrors:
+            if mirror.find("annas") != -1:
+                id = mirror.split("/")[-1].split("?")[0]
+                mirror = "https://annas-archive.gl/slow_download/" + id + "/0/2"
+                with open("book_urls.txt", "a", encoding="utf-8") as f:
+                    title_width = 90
+                    isbn_width = 36
+                    mirror_width = 40
+
+                    line = f"{title:<{title_width}} {isbn:<{isbn_width}} {mirror:<{mirror_width}}\n"
+                    f.write(line)
+                    print(line)
+                return
+        error_isbns.add(isbn)
+        error_titles.add(title)
+    except Exception as e:
+        print(e)
+        error_isbns.add(isbn)
+        error_titles.add(title)
+        error_urls.add(search_url)
 
 def iterate_books_and_crawl():
     for book in books:
